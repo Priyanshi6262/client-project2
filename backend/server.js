@@ -8,14 +8,13 @@ app.use(cors());
 
 const server = http.createServer(app);
 
-
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173",
+    origin: "*",
     methods: ["GET", "POST"]
-  }
+  },
+  transports: ['websocket', 'polling']
 });
-
 
 let tickets = [
   { id: "1", title: "Payment gateway throwing 500 error", customer: "Harry", isLocked: false, lockedBy: null, lockedById: null },
@@ -41,7 +40,6 @@ io.on('connection', (socket) => {
     };
     tickets.unshift(newTicket);
     
-    
     io.emit('ticket_created', newTicket);
   });
 
@@ -50,7 +48,6 @@ io.on('connection', (socket) => {
       return socket.emit('error_message', 'This ticket is already locked by another agent.');
     }
 
-    
     tickets = tickets.map(ticket => {
       if (ticket.id === ticketId) {
         return { ...ticket, isLocked: true, lockedBy: agentName, lockedById: socket.id };
@@ -60,7 +57,6 @@ io.on('connection', (socket) => {
 
     activeLocks[ticketId] = { socketId: socket.id, agentName };
 
-    
     socket.broadcast.emit('ticket_locked', {
       ticketId,
       lockedBy: agentName,
@@ -78,12 +74,11 @@ io.on('connection', (socket) => {
 
     delete activeLocks[ticketId];
 
-    
     socket.broadcast.emit('ticket_unlocked', { ticketId });
   });
 
   socket.on('disconnect', () => {
-    console.log(`🔌 Connection closed by socket: ${socket.id}`);
+    console.log(` Connection closed by socket: ${socket.id}`);
  
     for (const ticketId in activeLocks) {
       if (activeLocks[ticketId].socketId === socket.id) {
@@ -102,7 +97,15 @@ io.on('connection', (socket) => {
   });
 });
 
-const PORT = 3001;
-server.listen(PORT, () => {
-  console.log(` Node.js Socket server active on http://localhost:${PORT}`);
-});
+
+const appPort = process.env.PORT || 3001;
+
+
+if (process.env.VERCEL !== '1') {
+  server.listen(appPort, () => {
+    console.log(`Node.js Socket server active on port ${appPort}`);
+  });
+}
+
+
+module.exports = app;
