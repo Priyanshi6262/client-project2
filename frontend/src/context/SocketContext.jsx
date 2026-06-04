@@ -8,9 +8,10 @@ export const SocketProvider = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const newSocket = io('http://localhost:3001', {
-      reconnectionAttempts: 10,
-      reconnectionDelay: 1000,
+    const liveConnection = io(window.location.origin, {
+      path: '/_/backend/socket.io',
+      reconnectionAttempts: 8,
+      reconnectionDelay: 1500,
     });
 
     setSocket(newSocket);
