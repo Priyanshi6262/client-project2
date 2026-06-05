@@ -8,7 +8,7 @@ export const SocketProvider = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const liveConnection = io(window.location.origin, {
+    const liveConnection = io(https://ticket-backend-qka4.onrender.com, {
       path: '/_/backend/socket.io',
       reconnectionAttempts: 8,
       reconnectionDelay: 1500,
