@@ -10,7 +10,7 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: "*", 
     methods: ["GET", "POST"]
   },
   transports: ['websocket', 'polling']
@@ -101,11 +101,8 @@ io.on('connection', (socket) => {
 const appPort = process.env.PORT || 3001;
 
 
-if (process.env.VERCEL !== '1') {
-  server.listen(appPort, () => {
-    console.log(`Node.js Socket server active on port ${appPort}`);
-  });
-}
+server.listen(appPort, () => {
+  console.log(`Node.js Socket server active on port ${appPort}`);
+});
 
-
-module.exports = app;
+module.exports = server;
